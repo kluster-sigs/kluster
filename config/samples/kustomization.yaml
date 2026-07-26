@@ -1,0 +1,8 @@
+## Append samples of your project ##
+resources:
+- infrastructure_v1_infrastructuretemplate.yaml
+- infrastructure_v1_cluster.yaml
+- infrastructure_v1_controlplane.yaml
+- infrastructure_v1_workernode.yaml
+- infrastructure_v1_machine.yaml
+# +kubebuilder:scaffold:manifestskustomizesamples

@@ -1,0 +1,44 @@
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: manager-role
+rules:
+- apiGroups:
+  - infrastructure.kluster.io
+  resources:
+  - clusters
+  - controlplanes
+  - infrastructuretemplates
+  - machines
+  - workernodes
+  verbs:
+  - create
+  - delete
+  - get
+  - list
+  - patch
+  - update
+  - watch
+- apiGroups:
+  - infrastructure.kluster.io
+  resources:
+  - clusters/finalizers
+  - controlplanes/finalizers
+  - infrastructuretemplates/finalizers
+  - machines/finalizers
+  - workernodes/finalizers
+  verbs:
+  - update
+- apiGroups:
+  - infrastructure.kluster.io
+  resources:
+  - clusters/status
+  - controlplanes/status
+  - infrastructuretemplates/status
+  - machines/status
+  - workernodes/status
+  verbs:
+  - get
+  - patch
+  - update
