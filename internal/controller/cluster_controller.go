@@ -18,18 +18,14 @@ package controller
 
 import (
 	"context"
-	"fmt"
 
-	corev1 "k8s.io/api/core/v1"
-	apierrors "k8s.io/apimachinery/pkg/api/errors"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
-	"sigs.k8s.io/controller-runtime/pkg/controller/controllerutil"
-	logf "sigs.k8s.io/controller-runtime/pkg/log"
 
 	infrastructurev1 "github.com/kluster-sigs/kluster/api/v1"
+	"github.com/kluster-sigs/kluster/internal/controlplane"
+	"github.com/kluster-sigs/kluster/internal/workernode"
 )
 
 // ClusterReconciler reconciles a Cluster object
@@ -41,6 +37,8 @@ type ClusterReconciler struct {
 // +kubebuilder:rbac:groups=infrastructure.kluster.io,resources=clusters,verbs=get;list;watch;create;update;patch;delete
 // +kubebuilder:rbac:groups=infrastructure.kluster.io,resources=clusters/status,verbs=get;update;patch
 // +kubebuilder:rbac:groups=infrastructure.kluster.io,resources=clusters/finalizers,verbs=update
+// +kubebuilder:rbac:groups=infrastructure.kluster.io,resources=controlplanes,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=infrastructure.kluster.io,resources=workernodes,verbs=get;list;watch;create;update;patch;delete
 
 // Reconcile is part of the main kubernetes reconciliation loop which aims to
 // move the current state of the cluster closer to the desired state.
@@ -52,75 +50,22 @@ type ClusterReconciler struct {
 // For more details, check Reconcile and its Result here:
 // - https://pkg.go.dev/sigs.k8s.io/controller-runtime@v0.24.1/pkg/reconcile
 func (r *ClusterReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
-	log := logf.FromContext(ctx)
 
-	var cluster infrastructurev1.Cluster
-	if err := r.Get(ctx, req.NamespacedName, &cluster); err != nil {
-		if apierrors.IsNotFound(err) {
-			return ctrl.Result{}, nil
-		}
+	cluster := &infrastructurev1.Cluster{}
+	if err := r.Get(ctx, req.NamespacedName, cluster); err != nil {
+		return ctrl.Result{}, client.IgnoreNotFound(err)
+	}
+
+	if !cluster.DeletionTimestamp.IsZero() {
+		return ctrl.Result{}, nil
+	}
+
+	if err := controlplane.EnsureControlPlaneExists(ctx, r.Client, r.Scheme, cluster); err != nil {
 		return ctrl.Result{}, err
 	}
 
-	cfg, err := ctrl.GetConfig()
-	if err != nil {
-		log.Error(err, "failed to get current cluster config")
+	if err := workernode.EnsureWorkerNodesExist(ctx, r.Client, r.Scheme, cluster); err != nil {
 		return ctrl.Result{}, err
-	}
-
-	// 2. 현재 콘텍스트 정보를 담은 실제 Kubeconfig 바이트 생성
-	kubeconfigData := []byte(fmt.Sprintf(`apiVersion: v1
-kind: Config
-clusters:
-- cluster:
-    server: %s
-    certificate-authority-data: %s
-  name: current-cluster
-contexts:
-- context:
-    cluster: current-cluster
-    user: current-user
-  name: current-context
-current-context: current-context
-users:
-- name: current-user
-  user:
-    token: %s
-`, cfg.Host, string(cfg.CAData), cfg.BearerToken))
-
-	// 만약 토큰 대신 TLS 인증서(Cert/Key) 기반이면 아래와 같이 파싱해서 넣어야 하지만,
-	// 사내/클러스터 내부 ServiceAccount 토큰 기반이면 위 BearerToken이나 CAData로 바로 묶임.
-
-	secretName := fmt.Sprintf("%s-kubeconfig", cluster.Name)
-	secret := &corev1.Secret{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      secretName,
-			Namespace: cluster.Namespace,
-		},
-	}
-
-	if err := controllerutil.SetControllerReference(&cluster, secret, r.Scheme); err != nil {
-		return ctrl.Result{}, err
-	}
-
-	_, err = controllerutil.CreateOrUpdate(ctx, r.Client, secret, func() error {
-		if secret.Data == nil {
-			secret.Data = make(map[string][]byte)
-		}
-		secret.Data["value"] = kubeconfigData
-		return nil
-	})
-	if err != nil {
-		log.Error(err, "failed to create/update kubeconfig secret")
-		return ctrl.Result{}, err
-	}
-
-	if cluster.Status.Phase == "" {
-		cluster.Status.Phase = "Pending"
-		cluster.Status.Message = "Management cluster context secret saved"
-		if err := r.Status().Update(ctx, &cluster); err != nil {
-			return ctrl.Result{}, err
-		}
 	}
 
 	return ctrl.Result{}, nil
@@ -131,5 +76,7 @@ func (r *ClusterReconciler) SetupWithManager(mgr ctrl.Manager) error {
 	return ctrl.NewControllerManagedBy(mgr).
 		For(&infrastructurev1.Cluster{}).
 		Named("cluster").
+		Owns(&infrastructurev1.ControlPlane{}). // ControlPlane 변경 감지 추가 (실제 CR 타입명에 맞게 변경)
+		Owns(&infrastructurev1.WorkerNode{}).   // WorkerNode 변경 감지 추가
 		Complete(r)
 }

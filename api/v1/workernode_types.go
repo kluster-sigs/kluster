@@ -21,10 +21,15 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 )
 
+type WorkerNodeConfig struct {
+	NodePool    string `json:"nodePool"`
+	Replicas    int    `json:"replicas"`
+	TemplateRef string `json:"templateRef"`
+}
+
 type WorkerNodeSpec struct {
-	NodePoolName string `json:"nodePoolName"`
-	Replicas     int    `json:"replicas"`
-	TemplateRef  string `json:"templateRef"`
+	WorkerNodeConfig  `json:",inline"`
+	KubernetesVersion string `json:"kubernetesVersion"`
 }
 
 type WorkerNodeStatus struct {
@@ -38,7 +43,7 @@ type WorkerNode struct {
 	metav1.ObjectMeta `json:"metadata,omitzero"`
 
 	Spec   WorkerNodeSpec   `json:"spec"`
-	Status WorkerNodeStatus `json:"status,omitzero"`
+	Status WorkerNodeStatus `json:"status,omitempty"`
 }
 
 // +kubebuilder:object:root=true

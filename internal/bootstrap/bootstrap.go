@@ -2,41 +2,47 @@ package bootstrap
 
 import (
 	"context"
+	"time"
 
 	"github.com/go-logr/logr"
-	"github.com/kluster-sigs/kluster/internal/util"
 	ctrl "sigs.k8s.io/controller-runtime"
 )
 
-func RunBootstrap(mgr ctrl.Manager, log logr.Logger) error {
-	ctx := context.Background()
+func RunBootstrap(
+	ctx context.Context,
+	mgr ctrl.Manager,
+	log logr.Logger,
+) error {
 
 	log.Info("Starting cluster bootstrap sequence...")
 
-	// 1. 구동 시 시크릿 생성
-	if err := util.SaveManagementClusterSecret(ctx, mgr.GetClient()); err != nil {
-		log.Error(err, "failed to save management cluster secret")
+	if err := SaveManagementClusterSecret(
+		ctx,
+		mgr.GetClient(),
+	); err != nil {
 		return err
 	}
 
-	if err := util.EnsureOperatorRBAC(ctx, mgr.GetClient(), log); err != nil {
-		log.Error(err, "")
-		return err
-	}
+	go func() {
 
-	log.Info("Management cluster secret successfully created/updated.")
+		<-ctx.Done()
 
-	// 2. 종료(Ctrl+C)될 때 시크릿 삭제 예약
-	defer func() {
-		cleanupCtx := context.Background()
-		log.Info("Cleaning up management cluster secret...")
-		if err := util.CleanupBootstrapResources(cleanupCtx, mgr.GetClient()); err != nil {
-			log.Error(err, "failed to delete management cluster secret during cleanup")
-		} else {
-			log.Info("Management cluster secret successfully deleted.")
+		log.Info("Operator shutting down")
+
+		cleanupCtx, cancel := context.WithTimeout(
+			context.Background(),
+			10*time.Second,
+		)
+		defer cancel()
+
+		if err := CleanupOperatorResources(
+			cleanupCtx,
+			mgr.GetClient(),
+		); err != nil {
+			log.Error(err, "cleanup failed")
 		}
+
 	}()
 
-	// 3. 오퍼레이터 실행
-	return mgr.Start(ctrl.SetupSignalHandler())
+	return nil
 }

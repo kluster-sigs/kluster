@@ -174,65 +174,75 @@ func main() {
 		// after the manager stops then its usage might be unsafe.
 		// LeaderElectionReleaseOnCancel: true,
 	})
+
+	ctx := ctrl.SetupSignalHandler()
+
 	if err != nil {
 		setupLog.Error(err, "Failed to start manager")
 		os.Exit(1)
 	}
 
-	if err := bootstrap.RunBootstrap(mgr, setupLog); err != nil {
+	if err := bootstrap.RunBootstrap(ctx, mgr, setupLog); err != nil {
 		setupLog.Error(err, "problem running operator")
 		os.Exit(1)
 	}
 
-	if err := (&controller.InfrastructureTemplateReconciler{
-		Client: mgr.GetClient(),
-		Scheme: mgr.GetScheme(),
-	}).SetupWithManager(mgr); err != nil {
-		setupLog.Error(err, "Failed to create controller", "controller", "infrastructuretemplate")
+	if err := setupControllers(mgr); err != nil {
+		setupLog.Error(err, "failed to setup controllers")
 		os.Exit(1)
 	}
-	if err := (&controller.ClusterReconciler{
-		Client: mgr.GetClient(),
-		Scheme: mgr.GetScheme(),
-	}).SetupWithManager(mgr); err != nil {
-		setupLog.Error(err, "Failed to create controller", "controller", "cluster")
-		os.Exit(1)
-	}
-	if err := (&controller.ControlPlaneReconciler{
-		Client: mgr.GetClient(),
-		Scheme: mgr.GetScheme(),
-	}).SetupWithManager(mgr); err != nil {
-		setupLog.Error(err, "Failed to create controller", "controller", "controlplane")
-		os.Exit(1)
-	}
-	if err := (&controller.WorkerNodeReconciler{
-		Client: mgr.GetClient(),
-		Scheme: mgr.GetScheme(),
-	}).SetupWithManager(mgr); err != nil {
-		setupLog.Error(err, "Failed to create controller", "controller", "workernode")
-		os.Exit(1)
-	}
-	if err := (&controller.MachineReconciler{
-		Client: mgr.GetClient(),
-		Scheme: mgr.GetScheme(),
-	}).SetupWithManager(mgr); err != nil {
-		setupLog.Error(err, "Failed to create controller", "controller", "machine")
-		os.Exit(1)
-	}
-	// +kubebuilder:scaffold:builder
 
 	if err := mgr.AddHealthzCheck("healthz", healthz.Ping); err != nil {
-		setupLog.Error(err, "Failed to set up health check")
+		setupLog.Error(err, "failed to set up health check")
 		os.Exit(1)
 	}
+
 	if err := mgr.AddReadyzCheck("readyz", healthz.Ping); err != nil {
-		setupLog.Error(err, "Failed to set up ready check")
+		setupLog.Error(err, "failed to set up ready check")
 		os.Exit(1)
 	}
 
 	setupLog.Info("Starting manager")
-	if err := mgr.Start(ctrl.SetupSignalHandler()); err != nil {
-		setupLog.Error(err, "Failed to run manager")
+
+	if err := mgr.Start(ctx); err != nil {
+		setupLog.Error(err, "failed to run manager")
 		os.Exit(1)
 	}
+}
+
+func setupControllers(mgr ctrl.Manager) error {
+	type Controller interface {
+		SetupWithManager(ctrl.Manager) error
+	}
+
+	controllers := []Controller{
+		&controller.InfrastructureTemplateReconciler{
+			Client: mgr.GetClient(),
+			Scheme: mgr.GetScheme(),
+		},
+		&controller.ClusterReconciler{
+			Client: mgr.GetClient(),
+			Scheme: mgr.GetScheme(),
+		},
+		&controller.ControlPlaneReconciler{
+			Client: mgr.GetClient(),
+			Scheme: mgr.GetScheme(),
+		},
+		&controller.WorkerNodeReconciler{
+			Client: mgr.GetClient(),
+			Scheme: mgr.GetScheme(),
+		},
+		&controller.MachineReconciler{
+			Client: mgr.GetClient(),
+			Scheme: mgr.GetScheme(),
+		},
+	}
+
+	for _, c := range controllers {
+		if err := c.SetupWithManager(mgr); err != nil {
+			return err
+		}
+	}
+
+	return nil
 }

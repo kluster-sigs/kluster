@@ -49,17 +49,19 @@ spec:
                 - replicas
                 - templateRef
                 type: object
+              kubernetesVersion:
+                type: string
               workerNodeRefs:
                 items:
                   properties:
-                    nodePoolName:
+                    nodePool:
                       type: string
                     replicas:
                       type: integer
                     templateRef:
                       type: string
                   required:
-                  - nodePoolName
+                  - nodePool
                   - replicas
                   - templateRef
                   type: object
@@ -67,6 +69,7 @@ spec:
             required:
             - clusterName
             - controlPlaneRef
+            - kubernetesVersion
             type: object
           status:
             description: ClusterStatus defines the observed state of Cluster
@@ -77,9 +80,7 @@ spec:
                 type: string
             type: object
         required:
-        - metadata
         - spec
-        - status
         type: object
     served: true
     storage: true

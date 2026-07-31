@@ -37,14 +37,17 @@ spec:
             type: object
           spec:
             properties:
-              nodePoolName:
+              kubernetesVersion:
+                type: string
+              nodePool:
                 type: string
               replicas:
                 type: integer
               templateRef:
                 type: string
             required:
-            - nodePoolName
+            - kubernetesVersion
+            - nodePool
             - replicas
             - templateRef
             type: object
@@ -110,7 +113,6 @@ spec:
         required:
         - metadata
         - spec
-        - status
         type: object
     served: true
     storage: true

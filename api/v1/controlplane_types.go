@@ -21,9 +21,14 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 )
 
-type ControlPlaneSpec struct {
+type ControlPlaneConfig struct {
 	Replicas    int    `json:"replicas"`
 	TemplateRef string `json:"templateRef"`
+}
+
+type ControlPlaneSpec struct {
+	ControlPlaneConfig `json:",inline"`
+	KubernetesVersion  string `json:"kubernetesVersion"`
 }
 
 type ControlPlaneStatus struct {
@@ -37,7 +42,7 @@ type ControlPlane struct {
 	metav1.ObjectMeta `json:"metadata,omitzero"`
 
 	Spec   ControlPlaneSpec   `json:"spec"`
-	Status ControlPlaneStatus `json:"status,omitzero"`
+	Status ControlPlaneStatus `json:"status,omitempty"`
 }
 
 // +kubebuilder:object:root=true

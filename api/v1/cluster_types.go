@@ -22,9 +22,10 @@ import (
 )
 
 type ClusterSpec struct {
-	ClusterName     string           `json:"clusterName"`
-	ControlPlaneRef ControlPlaneSpec `json:"controlPlaneRef"`
-	WorkerNodeRefs  []WorkerNodeSpec `json:"workerNodeRefs,omitempty"`
+	ClusterName        string             `json:"clusterName"`
+	KubernetesVersion  string             `json:"kubernetesVersion"`
+	ControlPlaneConfig ControlPlaneConfig `json:"controlPlaneRef"`
+	WorkerNodeConfigs  []WorkerNodeConfig `json:"workerNodeRefs,omitempty"`
 }
 
 // ClusterStatus defines the observed state of Cluster
@@ -37,9 +38,9 @@ type ClusterStatus struct {
 // +kubebuilder:subresource:status
 type Cluster struct {
 	metav1.TypeMeta   `json:",inline"`
-	metav1.ObjectMeta `json:"metadata,omitzero"`
+	metav1.ObjectMeta `json:"metadata,omitempty"`
 	Spec              ClusterSpec   `json:"spec"`
-	Status            ClusterStatus `json:"status,omitzero"`
+	Status            ClusterStatus `json:"status,omitempty"`
 }
 
 // +kubebuilder:object:root=true
