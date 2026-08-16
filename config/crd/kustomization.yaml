@@ -7,6 +7,8 @@ resources:
 - bases/infrastructure.kluster.io_controlplanes.yaml
 - bases/infrastructure.kluster.io_workernodes.yaml
 - bases/infrastructure.kluster.io_machines.yaml
+- bases/infrastructure.kluster.io_machinetemplates.yaml
+- bases/infrastructure.kluster.io_instances.yaml
 # +kubebuilder:scaffold:crdkustomizeresource
 
 patches:

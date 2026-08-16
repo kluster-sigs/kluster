@@ -54,4 +54,22 @@ resources:
   kind: Machine
   path: github.com/kluster-sigs/kluster/api/v1
   version: v1
+- api:
+    crdVersion: v1
+    namespaced: true
+  controller: true
+  domain: kluster.io
+  group: infrastructure
+  kind: MachineTemplate
+  path: github.com/kluster-sigs/kluster/api/v1
+  version: v1
+- api:
+    crdVersion: v1
+    namespaced: true
+  controller: true
+  domain: kluster.io
+  group: infrastructure
+  kind: Instance
+  path: github.com/kluster-sigs/kluster/api/v1
+  version: v1
 version: "3"

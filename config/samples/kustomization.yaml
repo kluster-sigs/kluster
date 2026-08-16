@@ -5,4 +5,6 @@ resources:
 - infrastructure_v1_controlplane.yaml
 - infrastructure_v1_workernode.yaml
 - infrastructure_v1_machine.yaml
+- infrastructure_v1_machinetemplate.yaml
+- infrastructure_v1_instance.yaml
 # +kubebuilder:scaffold:manifestskustomizesamples

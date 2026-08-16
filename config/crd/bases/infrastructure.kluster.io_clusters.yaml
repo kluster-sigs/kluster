@@ -39,7 +39,7 @@ spec:
             properties:
               clusterName:
                 type: string
-              controlPlaneRef:
+              controlPlane:
                 properties:
                   replicas:
                     type: integer
@@ -51,7 +51,7 @@ spec:
                 type: object
               kubernetesVersion:
                 type: string
-              workerNodeRefs:
+              workerNode:
                 items:
                   properties:
                     nodePool:
@@ -68,7 +68,7 @@ spec:
                 type: array
             required:
             - clusterName
-            - controlPlaneRef
+            - controlPlane
             - kubernetesVersion
             type: object
           status:

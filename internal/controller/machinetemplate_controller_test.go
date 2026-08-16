@@ -30,7 +30,7 @@ import (
 	infrastructurev1 "github.com/kluster-sigs/kluster/api/v1"
 )
 
-var _ = Describe("InfrastructureTemplate Controller", func() {
+var _ = Describe("MachineTemplate Controller", func() {
 	Context("When reconciling a resource", func() {
 		const (
 			resourceName      = "test-resource"
@@ -43,13 +43,13 @@ var _ = Describe("InfrastructureTemplate Controller", func() {
 			Name:      resourceName,
 			Namespace: resourceNamespace,
 		}
-		infrastructuretemplate := &infrastructurev1.InfrastructureTemplate{}
+		machinetemplate := &infrastructurev1.MachineTemplate{}
 
 		BeforeEach(func() {
-			By("creating the custom resource for the Kind InfrastructureTemplate")
-			err := k8sClient.Get(ctx, typeNamespacedName, infrastructuretemplate)
+			By("creating the custom resource for the Kind MachineTemplate")
+			err := k8sClient.Get(ctx, typeNamespacedName, machinetemplate)
 			if err != nil && errors.IsNotFound(err) {
-				resource := &infrastructurev1.InfrastructureTemplate{
+				resource := &infrastructurev1.MachineTemplate{
 					ObjectMeta: metav1.ObjectMeta{
 						Name:      resourceName,
 						Namespace: resourceNamespace,
@@ -62,16 +62,16 @@ var _ = Describe("InfrastructureTemplate Controller", func() {
 
 		AfterEach(func() {
 			// TODO(user): Cleanup logic after each test, like removing the resource instance.
-			resource := &infrastructurev1.InfrastructureTemplate{}
+			resource := &infrastructurev1.MachineTemplate{}
 			err := k8sClient.Get(ctx, typeNamespacedName, resource)
 			Expect(err).NotTo(HaveOccurred())
 
-			By("Cleanup the specific resource instance InfrastructureTemplate")
+			By("Cleanup the specific resource instance MachineTemplate")
 			Expect(k8sClient.Delete(ctx, resource)).To(Succeed())
 		})
 		It("should successfully reconcile the resource", func() {
 			By("Reconciling the created resource")
-			controllerReconciler := &InfrastructureTemplateReconciler{
+			controllerReconciler := &MachineTemplateReconciler{
 				Client: k8sClient,
 				Scheme: k8sClient.Scheme(),
 			}

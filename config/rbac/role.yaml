@@ -7,11 +7,7 @@ rules:
 - apiGroups:
   - infrastructure.kluster.io
   resources:
-  - clusters
-  - controlplanes
-  - infrastructuretemplates
   - machines
-  - workernodes
   verbs:
   - create
   - delete
@@ -23,21 +19,13 @@ rules:
 - apiGroups:
   - infrastructure.kluster.io
   resources:
-  - clusters/finalizers
-  - controlplanes/finalizers
-  - infrastructuretemplates/finalizers
   - machines/finalizers
-  - workernodes/finalizers
   verbs:
   - update
 - apiGroups:
   - infrastructure.kluster.io
   resources:
-  - clusters/status
-  - controlplanes/status
-  - infrastructuretemplates/status
   - machines/status
-  - workernodes/status
   verbs:
   - get
   - patch

@@ -216,10 +216,6 @@ func setupControllers(mgr ctrl.Manager) error {
 	}
 
 	controllers := []Controller{
-		&controller.InfrastructureTemplateReconciler{
-			Client: mgr.GetClient(),
-			Scheme: mgr.GetScheme(),
-		},
 		&controller.ClusterReconciler{
 			Client: mgr.GetClient(),
 			Scheme: mgr.GetScheme(),
@@ -233,6 +229,10 @@ func setupControllers(mgr ctrl.Manager) error {
 			Scheme: mgr.GetScheme(),
 		},
 		&controller.MachineReconciler{
+			Client: mgr.GetClient(),
+			Scheme: mgr.GetScheme(),
+		},
+		&controller.InstanceReconciler{
 			Client: mgr.GetClient(),
 			Scheme: mgr.GetScheme(),
 		},

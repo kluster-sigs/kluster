@@ -37,16 +37,21 @@ spec:
             type: object
           spec:
             properties:
-              machineName:
-                type: string
-              role:
-                type: string
-              templateRef:
-                type: string
+              bootstrapRef:
+                properties:
+                  apiVersion:
+                    type: string
+                  kind:
+                    type: string
+                  name:
+                    type: string
+                required:
+                - apiVersion
+                - kind
+                - name
+                type: object
             required:
-            - machineName
-            - role
-            - templateRef
+            - bootstrapRef
             type: object
           status:
             properties:
@@ -110,7 +115,6 @@ spec:
         required:
         - metadata
         - spec
-        - status
         type: object
     served: true
     storage: true

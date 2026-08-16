@@ -18,7 +18,7 @@ func LoadConfig() *Config {
 	return &Config{
 		Namespace:              getCurrentNamespace(),
 		ServiceAccountName:     getEnvWithDefault("OPERATOR_SA_NAME", "default"),
-		ClusterRoleBindingName: getEnvWithDefault("OPERATOR_CRB_NAME", "kluster-operator-cluster-admin-binding"),
+		ClusterRoleBindingName: getEnvWithDefault("OPERATOR_CRB_NAME", "kluster-operator-kluster-admin-binding"),
 		SecretName:             getEnvWithDefault("MANAGEMENT_SECRET_NAME", "kluster-operator-management-cluster-kubeconfig"),
 	}
 }

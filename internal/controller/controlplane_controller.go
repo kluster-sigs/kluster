@@ -22,9 +22,9 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
-	logf "sigs.k8s.io/controller-runtime/pkg/log"
 
 	infrastructurev1 "github.com/kluster-sigs/kluster/api/v1"
+	"github.com/kluster-sigs/kluster/internal/machine"
 )
 
 // ControlPlaneReconciler reconciles a ControlPlane object
@@ -36,20 +36,25 @@ type ControlPlaneReconciler struct {
 // +kubebuilder:rbac:groups=infrastructure.kluster.io,resources=controlplanes,verbs=get;list;watch;create;update;patch;delete
 // +kubebuilder:rbac:groups=infrastructure.kluster.io,resources=controlplanes/status,verbs=get;update;patch
 // +kubebuilder:rbac:groups=infrastructure.kluster.io,resources=controlplanes/finalizers,verbs=update
-
-// Reconcile is part of the main kubernetes reconciliation loop which aims to
-// move the current state of the cluster closer to the desired state.
-// TODO(user): Modify the Reconcile function to compare the state specified by
-// the ControlPlane object against the actual cluster state, and then
-// perform operations to make the cluster state reflect the state specified by
-// the user.
-//
-// For more details, check Reconcile and its Result here:
-// - https://pkg.go.dev/sigs.k8s.io/controller-runtime@v0.24.1/pkg/reconcile
 func (r *ControlPlaneReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
-	_ = logf.FromContext(ctx)
+	controlPlane := &infrastructurev1.ControlPlane{}
+	if err := r.Get(ctx, req.NamespacedName, controlPlane); err != nil {
+		return ctrl.Result{}, client.IgnoreNotFound(err)
+	}
 
-	// TODO(user): your logic here
+	if !controlPlane.DeletionTimestamp.IsZero() {
+		return ctrl.Result{}, nil
+	}
+
+	bootstrapRef := infrastructurev1.BootstrapRef{
+		APIVersion: infrastructurev1.GroupVersion.String(),
+		Kind:       "ControlPlane",
+		Name:       controlPlane.Name,
+	}
+
+	if err := machine.EnsureMachinesExist(ctx, r.Client, r.Scheme, controlPlane, bootstrapRef, int(controlPlane.Spec.Replicas)); err != nil {
+		return ctrl.Result{}, err
+	}
 
 	return ctrl.Result{}, nil
 }

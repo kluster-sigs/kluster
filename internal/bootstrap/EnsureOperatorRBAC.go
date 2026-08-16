@@ -50,7 +50,7 @@ func EnsureOperatorRBAC(ctx context.Context, c client.Client, log logr.Logger) e
 		},
 		RoleRef: rbacv1.RoleRef{
 			Kind:     "ClusterRole",
-			Name:     "cluster-admin",
+			Name:     "kluster-admin",
 			APIGroup: "rbac.authorization.k8s.io",
 		},
 	}

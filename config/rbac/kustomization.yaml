@@ -22,6 +22,12 @@ resources:
 # default, aiding admins in cluster management. Those roles are
 # not used by the kluster itself. You can comment the following lines
 # if you do not want those helpers be installed with your Project.
+- instance_admin_role.yaml
+- instance_editor_role.yaml
+- instance_viewer_role.yaml
+- machinetemplate_admin_role.yaml
+- machinetemplate_editor_role.yaml
+- machinetemplate_viewer_role.yaml
 - machine_admin_role.yaml
 - machine_editor_role.yaml
 - machine_viewer_role.yaml
